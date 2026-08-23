@@ -29,7 +29,7 @@ const namedPortfolioImages = {
   kidsAtPicnicTable: getPortfolioImage("pi241012183332"),
   buttDancing: getPortfolioImage("pi230916202206"),
   conorAndRenee: getPortfolioImage("pi241019195238"),
-  lovelyHolly: getPortfolioImage("pi241019163122"),
+  barefootKrystal: getPortfolioImage("pi250927172548"),
   dadJokeSpeech: getPortfolioImage("pi240526183731"),
   amandaFirstDance: getPortfolioImage("pi240921183002"),
   ravenwoodFirstKiss: getPortfolioImage("pi210926154722"),

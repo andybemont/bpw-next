@@ -127,8 +127,8 @@ export default function OverviewContent({
         </div>
         <div className="relative aspect-[4/5] overflow-hidden bg-primary-100 lg:col-span-5 lg:col-start-7">
           <Image
-            src={namedPortfolioImages.lovelyHolly.image.src}
-            alt={namedPortfolioImages.lovelyHolly.alt}
+            src={namedPortfolioImages.barefootKrystal.image.src}
+            alt={namedPortfolioImages.barefootKrystal.alt}
             fill
             sizes="(max-width: 1024px) 100vw, 42vw"
             className="object-cover object-[43%_center]"

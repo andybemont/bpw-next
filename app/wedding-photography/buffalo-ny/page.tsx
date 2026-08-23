@@ -1,6 +1,9 @@
-import HomePageContent from "@/app/ui/home-page/home-page-content";
+import LocationPageContent from "@/app/ui/location-page-content/location-page-content";
 import PageBase from "@/app/ui/page-base";
 import { buildPageMetadata } from "@/app/lib/seo";
+import { getLocationContent } from "@/app/lib/location-content";
+
+const location = getLocationContent("buffalo");
 
 export const metadata = buildPageMetadata({
   title:
@@ -8,6 +11,10 @@ export const metadata = buildPageMetadata({
   description:
     "Buffalo wedding photographers for city, waterfront, and industrial celebrations. Rochester-based team. Packages from $3,200.",
   path: "wedding-photography/buffalo-ny",
+  ogImage: location.heroImage.image.src,
+  ogImageAlt: location.heroImage.alt,
+  ogImageWidth: location.heroImage.image.width,
+  ogImageHeight: location.heroImage.image.height,
 });
 
 export default function Page() {
@@ -16,7 +23,7 @@ export default function Page() {
       h1Text="Bemont Photo Wedding Photography"
       h2Text="Buffalo, NY"
     >
-      <HomePageContent locationKey="buffalo" />
+      <LocationPageContent locationKey="buffalo" />
     </PageBase>
   );
 }

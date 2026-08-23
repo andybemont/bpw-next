@@ -4,12 +4,12 @@ import ClosingPhoto from "../shared/closing-photo";
 import namedPortfolioImages from "@/app/lib/named-portfolio-images";
 
 const inclusions = [
-  ["Your first six hours", "Enough coverage for a lot of wedding days, with a clear way to add time if yours needs it."],
+  ["Six hours—on purpose", "Reserve your date without inventing a timeline a year ahead. Once the real one takes shape, keep it at six or add exactly the coverage your day needs."],
   ["Two photographers", "More candid moments, both sides of the story, and the flexibility to be in two places without making the timeline perform gymnastics."],
   ["Planning that earns its keep", "Timeline help, practical answers, and a final sanity check from people who have watched more than 200 wedding days actually unfold."],
   ["A complete high-resolution gallery", "Carefully edited photographs, full personal printing rights, easy sharing and downloads, plus professional print ordering when you want it."],
   ["Fast, natural editing", "Sneak peeks within a few days and the full gallery within 30 days—usually sooner. True-to-life color. No trendy filters."],
-  ["Easy to add later", "Extra coverage is $350 per hour, and an engagement session is $300. Neither needs to be decided when you book."],
+  ["No early decisions required", "You start with six hours. Once your timeline takes shape, add coverage at $350 per hour—or don’t. There is no advantage to guessing now."],
 ];
 
 export default function PricingContent() {
@@ -33,10 +33,8 @@ export default function PricingContent() {
         <div className="grid gap-x-12 gap-y-7 text-base leading-7 text-primary-700 sm:grid-cols-2">
           <p>Wedding-day travel is included within 45 minutes of Rochester. Beyond that, travel is a flat $225.</p>
           <p>A $1,000 non-refundable deposit and online contract hold your date. The balance is due before editing and delivery begin.</p>
-          <p>An engagement session is a $300 add-on. You can add it any time after booking, so there is no need to decide now.</p>
-          <p>The package fits most weddings, but weddings are not issued from a factory. If yours needs an adjustment, we’ll talk about it plainly.</p>
-          <p>Extra coverage is $350 per hour, and it can be added later once your timeline starts to take shape.</p>
-          <p>We guarantee six months of gallery hosting and usually keep galleries online indefinitely. You should still download your own copy, because responsible adults have backups.</p>
+          <p>An engagement session is a $300 add-on. We used to include one “free,” but when couples didn’t want it and asked for a discount, we always said yes. So this is the same arrangement, stated plainly.</p>
+          <p>We guarantee six months of gallery hosting. In practice we host them indefinitely, but you should still download your own copy—responsible adults have backups.</p>
         </div>
       </div>
 
@@ -56,5 +54,5 @@ export default function PricingContent() {
 }
 
 export function PricingHero() {
-  return <header><p className="mb-5 text-xs font-medium uppercase tracking-[0.22em] text-[#a85235]">Straightforward on purpose</p><h1 className="font-display text-[clamp(3.2rem,5vw,5.8rem)] font-medium leading-[0.94] tracking-[-0.05em] text-balance">A complete place to start.</h1><p className="mt-7 font-display text-[clamp(2.8rem,4vw,4.6rem)] font-medium leading-none tracking-[-0.04em]">$3,200</p><p className="mt-5 max-w-md text-base leading-7 text-primary-700">Your first six hours, two photographers, planning, editing, and a complete gallery—without a pricing maze designed to make the starting number look fictional.</p></header>;
+  return <header><p className="mb-5 text-xs font-medium uppercase tracking-[0.22em] text-[#a85235]">Straightforward on purpose</p><h1 className="font-display text-[clamp(4.4rem,8vw,8.5rem)] font-medium leading-[0.88] tracking-[-0.06em]">$3,200</h1><div className="mt-8 max-w-lg space-y-5 text-base leading-7 text-primary-700"><p>Our package includes your first six hours, two photographers, planning assistance, editing, and a complete gallery with rights to download your pictures and use them however you like.</p><p>You book us long before you know the timeline of your day. Add hours later—only if you need them.</p></div></header>;
 }

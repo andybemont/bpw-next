@@ -17,18 +17,14 @@ const staticRoutes: Array<{ path: string; priority: number }> = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
   const pages = staticRoutes.map(({ path, priority }) => ({
     url: path ? `${SITE_URL}/${path}` : SITE_URL,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority,
   }));
 
   const galleryPages = getAllGallerySlugs().map((slug) => ({
     url: `${SITE_URL}/galleries/${slug}`,
-    lastModified: now,
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
