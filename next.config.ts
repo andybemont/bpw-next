@@ -1,26 +1,21 @@
 import type { NextConfig } from "next";
+import imageConfig from "./app/lib/image-config.json";
 
 const nextConfig: NextConfig = {
   images: {
-    // Timestamp-named photos are permanent; new photos always get a new URL.
-    // Reuse optimized versions across visits instead of refreshing every 4 hours.
-    minimumCacheTTL: 60 * 60 * 24 * 365,
-    // One modern format avoids maintaining AVIF and WebP copies of every size.
-    formats: ["image/webp"],
-    qualities: [75],
-    // Keep responsive photos sharp up to the 2400px source exports while
-    // avoiding near-duplicate widths and transforms larger than the originals.
-    deviceSizes: [640, 828, 1200, 1920, 2400],
-    imageSizes: [384],
-    localPatterns: [
-      { pathname: "/portfolio/**", search: "" },
-      { pathname: "/team/**", search: "" },
-      { pathname: "/_next/static/media/**", search: "" },
-    ],
+    loader: "custom",
+    loaderFile: "./app/lib/static-image-loader.ts",
+    qualities: [imageConfig.quality],
+    deviceSizes: imageConfig.deviceSizes,
+    imageSizes: imageConfig.imageSizes,
   },
 
   async headers() {
     return [
+      {
+        source: "/photos/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
       {
         source: "/(.*)",
         headers: [

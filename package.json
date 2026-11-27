@@ -4,13 +4,14 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "next build",
-    "dev": "next dev",
+    "build": "npm run images:prepare && next build",
+    "dev": "npm run images:prepare && next dev",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
     "portfolio:import": "node scripts/import-portfolio.mjs",
-    "check": "npm run lint && npm run typecheck && npm run build",
+    "images:prepare": "node scripts/prepare-images.mjs",
+    "check": "npm run images:prepare && npm run lint && npm run typecheck && npm run build",
     "test:acquisition": "node --import ./tests/register.mjs --test tests/acquisition.test.mjs"
   },
   "dependencies": {

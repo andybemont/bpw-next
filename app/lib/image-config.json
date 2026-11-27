@@ -1,0 +1,6 @@
+{
+  "version": "v1",
+  "quality": 75,
+  "deviceSizes": [640, 828, 1200, 1920, 2400],
+  "imageSizes": [384]
+}

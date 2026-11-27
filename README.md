@@ -77,22 +77,27 @@ an incomplete entry.
 
 ## Image caching
 
-Portfolio and team photographs use unique, permanent timestamp filenames. The
-image optimizer requests a one-year cache lifetime, uses WebP at quality 75, and
-limits responsive widths to 384, 640, 828, 1200, 1920 and 2400 pixels. The original
-photo files are unchanged. This reduces repeated transformations and duplicate
-format/size variants on Vercel. It does not reset a quota already consumed.
+`npm run images:prepare` creates responsive WebP files at quality 75 and widths
+384, 640, 828, 1200, 1920 and 2400 pixels, without enlarging smaller originals.
+It runs automatically before development and production builds. Original photos
+are unchanged. Generated files and their manifest are ignored by Git and are
+rebuilt from `public/portfolio/` and `public/team/`; existing local variants are
+reused. Run the preparation command before standalone type checking on a fresh
+checkout. Settings live in `app/lib/image-config.json`.
 
-Treat a published photo URL as immutable: use a new filename when replacing its
-contents. The statically imported team portrait already has a content hash.
-Changing text or deploying unrelated code does not require changing photo URLs.
-Cache retention is still controlled by the hosting platform; the one-year TTL
-prevents routine expiry but cannot prevent eviction or all future transformations.
+The custom Next image loader serves these files directly from `/photos/`, with
+one-year immutable caching. Their URLs include a hash of the source and settings,
+so changing a photo or export settings creates a new URL. Ordinary code/text
+deployments retain the same photo URLs. These requests do not use Vercel's Image
+Optimization service, avoiding its transformation and image-cache allowances.
+Static hosting bandwidth, requests, storage and build limits still apply.
 
-Only `/portfolio/`, `/team/` and Next's imported static media may be optimized;
-arbitrary source query strings and extra quality values are rejected. After an
-approved deployment, inspect Vercel's Image Optimization usage and check actual
-image responses; local tests do not prove the production cache has warmed.
+This replaced the first cache-only fix after a live check on November 27 returned
+`OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED`: increasing a cache TTL cannot serve
+an uncached variant when the optimizer allowance is already exhausted. Adding
+photos remains the usual import-and-deploy workflow; no paid image service is
+required. Unsupported image sources fail the build instead of silently calling
+the metered optimizer.
 
 ## Reserved dates
 

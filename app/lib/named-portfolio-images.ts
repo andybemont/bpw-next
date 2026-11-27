@@ -6,7 +6,7 @@ const namedPortfolioImages = {
   team: {
     id: "team",
     image: {
-      src: teamPhoto.src,
+      src: "/team/photo.jpg",
       width: teamPhoto.width,
       height: teamPhoto.height,
     },

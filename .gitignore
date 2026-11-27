@@ -11,6 +11,8 @@
 # next.js
 /.next/
 /out/
+/public/photos/
+/app/lib/generated-image-manifest.json
 
 # production
 /build
