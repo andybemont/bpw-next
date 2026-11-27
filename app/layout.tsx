@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { GoogleTagManager } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import AcquisitionProvider from "./ui/analytics/acquisition-provider";
 import AnalyticsBootstrap from "./ui/analytics/analytics-bootstrap";
 import {
   DEFAULT_DESCRIPTION,
@@ -68,12 +69,16 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
     >
       <body className="font-body antialiased">
-        <GoogleTagManager gtmId="AW-855505561" />
-        <AnalyticsBootstrap />
+        {process.env.NEXT_PUBLIC_ACQUISITION_ENABLED === "true" ? <AcquisitionProvider /> : <>
+          <GoogleTagManager gtmId="AW-855505561" />
+          <AnalyticsBootstrap />
+        </>}
         <JsonLd data={websiteStructuredData} />
         {children}
-        <Analytics />
-        <SpeedInsights />
+        {process.env.NEXT_PUBLIC_ACQUISITION_ENABLED !== "true" ? <>
+          <Analytics />
+          <SpeedInsights />
+        </> : null}
       </body>
     </html>
   );

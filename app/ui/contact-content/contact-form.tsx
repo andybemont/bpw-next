@@ -6,6 +6,8 @@ import {
   getAvailabilityStatus,
 } from "@/app/lib/availability";
 import { REFERENCE_OPTIONS } from "@/app/lib/contact-schema";
+import { getAttribution, trackInquiryReceipt } from "@/app/lib/acquisition";
+import { acceptedReceipt } from "@/app/lib/acquisition-core";
 import { getAnalyticsContext, trackEvent } from "@/app/lib/analytics";
 import ContactTurnstile, {
   type ContactTurnstileHandle,
@@ -163,6 +165,8 @@ export default function ContactForm() {
 
   const formLoadedAt = useRef<number | null>(null);
   const hasTrackedStart = useRef(false);
+  const submitting = useRef(false);
+  const attempt = useRef<{ signature: string; id: string; attribution: ReturnType<typeof getAttribution>; analyticsContext: ReturnType<typeof getAnalyticsContext> } | null>(null);
   const turnstileRef = useRef<ContactTurnstileHandle>(null);
 
   const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
@@ -197,12 +201,14 @@ export default function ContactForm() {
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting.current) return;
     setSubmitError(null);
     setFieldErrors({});
 
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
 
+    submitting.current = true;
     setFormState("submitting");
 
     let turnstileToken = "dev-bypass";
@@ -215,13 +221,14 @@ export default function ContactForm() {
           "We couldn't verify you're human. Please try again in a moment.",
         );
         resetTurnstile();
+        submitting.current = false;
         trackEvent("contact_form_submit_error");
         return;
       }
     }
 
     const formData = new FormData(form);
-    const payload = {
+    const fields = {
       name: String(formData.get("name") ?? ""),
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
@@ -229,9 +236,16 @@ export default function ContactForm() {
       reference: String(formData.get("reference") ?? ""),
       message: String(formData.get("message") ?? ""),
       website: String(formData.get("website") ?? ""),
-      turnstileToken,
+    };
+    const signature = JSON.stringify(fields);
+    if (!attempt.current || attempt.current.signature !== signature) {
+      attempt.current = { signature, id: crypto.randomUUID(), attribution: getAttribution(), analyticsContext: getAnalyticsContext() };
+    }
+    const payload = {
+      ...fields, submissionId: attempt.current.id, turnstileToken,
       formLoadedAt: formLoadedAt.current ?? Date.now(),
-      analyticsContext: getAnalyticsContext() ?? undefined,
+      analyticsContext: attempt.current.analyticsContext ?? undefined,
+      attribution: attempt.current.attribution,
     };
 
     try {
@@ -243,6 +257,7 @@ export default function ContactForm() {
 
       const result = (await response.json()) as {
         ok: boolean;
+        inquiryId?: string;
         message?: string;
         fieldErrors?: Record<string, string>;
       };
@@ -266,7 +281,11 @@ export default function ContactForm() {
       resetTurnstile();
       formLoadedAt.current = Date.now();
       hasTrackedStart.current = false;
-      trackEvent("contact_form_submit_success");
+      if (acceptedReceipt(result)) {
+        trackEvent("contact_form_submit_success");
+        trackInquiryReceipt(result);
+      }
+      attempt.current = null;
     } catch {
       setFormState("error");
       setSubmitError(
@@ -274,6 +293,8 @@ export default function ContactForm() {
       );
       resetTurnstile();
       trackEvent("contact_form_submit_error");
+    } finally {
+      submitting.current = false;
     }
   };
 

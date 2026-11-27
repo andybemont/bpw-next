@@ -32,7 +32,7 @@ export default function Page() {
                 When you submit the contact form, we receive the information you
                 enter—such as your name, email, wedding date, and message—and
                 use it to respond to your inquiry. Messages are delivered by
-                email through our hosting provider. We do not sell contact
+                email through Resend. We do not sell contact
                 information.
               </p>
               <p>
@@ -43,24 +43,43 @@ export default function Page() {
 
             <section>
               <h2>Analytics</h2>
-              <p>
+              {process.env.NEXT_PUBLIC_ACQUISITION_ENABLED === "true" ? <p>
+                You can decline optional measurement, allow analytics only, or allow
+                analytics and advertising measurement using Privacy choices at the bottom
+                of any page. With analytics permission, Google Analytics receives page
+                activity and a successful inquiry event. With advertising permission,
+                Google Ads and Meta also receive visit and inquiry events to help us
+                understand which advertising brings inquiries. These services may use
+                cookies and process browser, device and network information. We do not
+                include your name, email, phone, wedding date or message in these events.
+                Advertising personalization is disabled in our Google tag settings.
+              </p> : <p>
                 We use privacy-friendly analytics (including Vercel Analytics and
                 Google Tag Manager) to understand how visitors use the site—
                 for example, which pages are viewed and whether availability CTAs
                 are clicked. This helps us improve the website. Analytics data
                 is aggregated and not used to identify you personally unless you
                 also contact us.
-              </p>
+              </p>}
             </section>
 
             <section>
               <h2>Cookies and local storage</h2>
-              <p>
+              {process.env.NEXT_PUBLIC_ACQUISITION_ENABLED === "true" ? <p>
+                We remember privacy choices for up to 180 days. With analytics permission,
+                we retain the first and latest attributed visit in your browser for up to
+                90 days and include that source information with your inquiry. Advertising
+                click identifiers are included only with advertising permission. You can
+                change your choices at any time; declining clears this attribution and
+                our measurement cookies. Inquiry emails remain in our business records
+                so we can respond and manage bookings. Turnstile verification operates
+                independently of optional measurement.
+              </p> : <p>
                 The site may store basic session information (such as how you
                 arrived or marketing tags in the URL) to understand where
                 inquiries come from. Your browser may also store ordinary cookies
                 related to analytics providers and Turnstile verification.
-              </p>
+              </p>}
             </section>
 
             <section>
@@ -80,7 +99,7 @@ export default function Page() {
                 the channels listed on our Google Business Profile.
               </p>
               <p className="text-sm text-primary-700">
-                Last updated: August 2026
+                Last updated: {process.env.NEXT_PUBLIC_ACQUISITION_ENABLED === "true" ? "November 2026" : "August 2026"}
               </p>
             </section>
           </div>

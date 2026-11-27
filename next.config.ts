@@ -2,10 +2,21 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Let modern browsers get AVIF, everyone else gets WebP
-    formats: ["image/avif", "image/webp"],
-    // Optional: bump cache if you deploy infrequently and filenames are hashed.
-    // minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
+    // Timestamp-named photos are permanent; new photos always get a new URL.
+    // Reuse optimized versions across visits instead of refreshing every 4 hours.
+    minimumCacheTTL: 60 * 60 * 24 * 365,
+    // One modern format avoids maintaining AVIF and WebP copies of every size.
+    formats: ["image/webp"],
+    qualities: [75],
+    // Keep responsive photos sharp up to the 2400px source exports while
+    // avoiding near-duplicate widths and transforms larger than the originals.
+    deviceSizes: [640, 828, 1200, 1920, 2400],
+    imageSizes: [384],
+    localPatterns: [
+      { pathname: "/portfolio/**", search: "" },
+      { pathname: "/team/**", search: "" },
+      { pathname: "/_next/static/media/**", search: "" },
+    ],
   },
 
   async headers() {

@@ -23,7 +23,17 @@ const analyticsContextSchema = z
   })
   .optional();
 
+const touchSchema = z.object({
+  landingPage: z.string().max(500), referrer: z.string().max(2000), at: z.iso.datetime(),
+  utmSource: z.string().max(200).optional(), utmMedium: z.string().max(200).optional(),
+  utmCampaign: z.string().max(200).optional(), utmContent: z.string().max(200).optional(),
+  utmTerm: z.string().max(200).optional(), gclid: z.string().max(200).optional(),
+  gbraid: z.string().max(200).optional(), wbraid: z.string().max(200).optional(), fbclid: z.string().max(200).optional(),
+});
+
 export const contactFormSchema = z.object({
+  submissionId: z.uuid().optional(),
+  attribution: z.object({ first: touchSchema, last: touchSchema, expiresAt: z.number().int().positive() }).optional(),
   name: z
     .string()
     .trim()

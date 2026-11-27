@@ -3,6 +3,8 @@
 import { track } from "@vercel/analytics";
 import { sendGTMEvent } from "@next/third-parties/google";
 
+import { acquisitionEnabled, trackManagedEvent } from "./acquisition";
+
 const SESSION_KEY = "bpw_analytics_context";
 
 export type AnalyticsEvent =
@@ -31,7 +33,7 @@ type AnalyticsContext = {
 };
 
 export function getAnalyticsContext(): AnalyticsContext | null {
-  return readContext();
+  return acquisitionEnabled ? null : readContext();
 }
 
 function readContext(): AnalyticsContext | null {
@@ -47,7 +49,7 @@ function readContext(): AnalyticsContext | null {
 }
 
 export function initAnalyticsContext() {
-  if (typeof window === "undefined" || readContext()) {
+  if (acquisitionEnabled || typeof window === "undefined" || readContext()) {
     return;
   }
 
@@ -75,6 +77,11 @@ export function trackEvent(
   properties: Record<string, string | number | boolean | undefined> = {},
 ) {
   if (typeof window === "undefined") {
+    return;
+  }
+
+  if (acquisitionEnabled) {
+    trackManagedEvent(event);
     return;
   }
 

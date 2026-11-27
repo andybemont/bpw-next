@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { deliverContactEmails } from "./contact-delivery";
 import type { ContactFormInput } from "./contact-schema";
 
 function getContactConfig() {
@@ -30,6 +31,7 @@ function buildInquiryText(data: ContactFormInput) {
   const lines = [
     "New wedding inquiry from bemontphoto.com",
     "",
+    `Inquiry ID: ${data.submissionId ?? "legacy"}`,
     `Name: ${data.name}`,
     `Email: ${data.email}`,
     `Phone: ${displayValue(data.phone)}`,
@@ -53,6 +55,9 @@ function buildInquiryText(data: ContactFormInput) {
     );
   }
 
+  if (data.attribution) {
+    lines.push("", "First and last attributed visit (not proof of causation):", JSON.stringify(data.attribution, null, 2));
+  }
   return lines.filter(Boolean).join("\n");
 }
 
@@ -76,6 +81,7 @@ function buildInquiryHtml(data: ContactFormInput) {
 <html>
   <body style="font-family:Georgia,serif;color:#1a1a1a;line-height:1.5;">
     <h2 style="margin:0 0 16px;">New wedding inquiry</h2>
+    <p>Inquiry ID: ${escapeHtml(data.submissionId ?? "legacy")}</p>
     <table style="border-collapse:collapse;margin-bottom:20px;">
       <tr><td style="padding:4px 12px 4px 0;color:#666;">Name</td><td><strong>${escapeHtml(data.name)}</strong></td></tr>
       <tr><td style="padding:4px 12px 4px 0;color:#666;">Email</td><td><a href="mailto:${escapeHtml(data.email)}">${escapeHtml(data.email)}</a></td></tr>
@@ -85,12 +91,13 @@ function buildInquiryHtml(data: ContactFormInput) {
     </table>
     <p style="margin:0 0 8px;color:#666;">Message</p>
     <p style="margin:0 0 24px;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
+    ${data.attribution ? `<pre style="white-space:pre-wrap">${escapeHtml(JSON.stringify(data.attribution, null, 2))}</pre>` : ""}
     ${attributionRows ? `<table style="border-collapse:collapse;border-top:1px solid #ddd;padding-top:12px;">${attributionRows}</table>` : ""}
   </body>
 </html>`;
 }
 
-function buildAutoReplyText(name: string) {
+function buildAutoReplyText() {
   return `Hi there!
 
 Thanks for reaching out to Bemont Photo! We received your message and will respond quickly. 
@@ -118,32 +125,16 @@ export async function sendContactEmails(data: ContactFormInput) {
   const resend = new Resend(config.apiKey);
   const subjectDate = formatDate(data.date);
 
-  const inquiry = await resend.emails.send({
-    from: config.from,
-    to: config.to,
-    replyTo: data.email,
-    subject: `Wedding inquiry: ${data.name} — ${subjectDate}`,
-    text: buildInquiryText(data),
-    html: buildInquiryHtml(data),
-  });
-
-  if (inquiry.error) {
-    throw new Error(inquiry.error.message);
-  }
-
-  const autoReply = await resend.emails.send({
-    from: config.from,
-    to: data.email,
-    subject: "We got your message — Bemont Photo",
-    text: buildAutoReplyText(data.name),
-  });
-
-  if (autoReply.error) {
-    // Inquiry delivered — log auto-reply failure but don't fail the submission.
-    console.error("Contact auto-reply failed:", autoReply.error.message);
-  }
-
-  return inquiry.data?.id;
+  return deliverContactEmails(
+    (email, options) => resend.emails.send(email, options),
+    data.submissionId ?? crypto.randomUUID(),
+    {
+      from: config.from, to: config.to, replyTo: data.email,
+      subject: `Wedding inquiry: ${data.name} — ${subjectDate}`,
+      text: buildInquiryText(data), html: buildInquiryHtml(data),
+    },
+    { from: config.from, to: data.email, subject: "We got your message — Bemont Photo", text: buildAutoReplyText() },
+  );
 }
 
 export function isContactEmailConfigured() {

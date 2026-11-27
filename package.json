@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit --incremental false",
     "portfolio:import": "node scripts/import-portfolio.mjs",
-    "check": "npm run lint && npm run typecheck && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run build",
+    "test:acquisition": "node --import ./tests/register.mjs --test tests/acquisition.test.mjs"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.0",

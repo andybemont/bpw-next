@@ -75,6 +75,33 @@ only portfolio JPGs that are not already represented. Unknown venues or missing
 required metadata stop the import with an explicit error rather than producing
 an incomplete entry.
 
+## Image caching
+
+Portfolio and team photographs use unique, permanent timestamp filenames. The
+image optimizer requests a one-year cache lifetime, uses WebP at quality 75, and
+limits responsive widths to 384, 640, 828, 1200, 1920 and 2400 pixels. The original
+photo files are unchanged. This reduces repeated transformations and duplicate
+format/size variants on Vercel. It does not reset a quota already consumed.
+
+Treat a published photo URL as immutable: use a new filename when replacing its
+contents. The statically imported team portrait already has a content hash.
+Changing text or deploying unrelated code does not require changing photo URLs.
+Cache retention is still controlled by the hosting platform; the one-year TTL
+prevents routine expiry but cannot prevent eviction or all future transformations.
+
+Only `/portfolio/`, `/team/` and Next's imported static media may be optimized;
+arbitrary source query strings and extra quality values are rejected. After an
+approved deployment, inspect Vercel's Image Optimization usage and check actual
+image responses; local tests do not prove the production cache has warmed.
+
+## Reserved dates
+
+`app/lib/booked-dates.ts` is reconciled manually with the BPS Jobs spreadsheet.
+The November 26, 2026 update includes all 46 dated bookings in that sheet and the
+July 14–21, 2027 vacation, with existing manual holds retained. The vacation's
+year is inferred from its position between the July 30 and July 10, 2027 entries.
+There is no automatic spreadsheet sync or live spreadsheet access in the site.
+
 ## Deployment
 
 The site requires Node 24 (declared in `package.json` and `.nvmrc`) and is configured for Vercel. Run `npm run check` before deploying.
